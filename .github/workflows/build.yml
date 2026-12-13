@@ -1,4 +1,5 @@
 
+
 name: Compilar PULSO APK
 
 on:
@@ -22,10 +23,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Instalar herramientas Android
-        run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
-          yes | sdkmanager --licenses
+      - name: Configurar Android
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -42,5 +43,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PULSO-APK
+          path: PulsoAndroid/app/build/outputs/apk/debug/app-debug.apk
+
           path: PulsoAndroid/app/build/outputs/apk/debug/app-debug.apk
 
