@@ -33,26 +33,22 @@ jobs:
           gradle-version: '8.9'
 
       - name: Descomprimir proyecto
-        run: |
-          unzip -o PulsoAndroid_ProyectoInicial.zip
+        run: unzip -o PulsoAndroid_ProyectoInicial.zip
 
-      - name: Corregir compatibilidad Java y Kotlin
+      - name: Igualar versiones Java y Kotlin
         run: |
           cd PulsoAndroid
-          python3 - <<'PY'
-          from pathlib import Path
+          cat >> app/build.gradle.kts <<'EOF'
 
-          p = Path("app/build.gradle.kts")
-          s = p.read_text()
+          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
 
-          s = s.replace(
-              "    compileOptions {",
-              '    kotlinOptions { jvmTarget = "17" }\n    compileOptions {',
-              1
-          )
-
-          p.write_text(s)
-          PY
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions.jvmTarget = "17"
+          }
+          EOF
 
       - name: Compilar APK
         run: |
